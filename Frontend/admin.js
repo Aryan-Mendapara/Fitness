@@ -2,6 +2,8 @@ document.addEventListener('DOMContentLoaded', function () {
     var api = window.location.port === '5500' ? window.location.protocol + '//' + window.location.hostname + '/Fitness/backend/api.php' : '../backend/api.php';
     var login = document.getElementById('admin-login');
     var dashboard = document.getElementById('admin-dashboard');
+    var adminPassword = document.getElementById('admin-password');
+    var adminPasswordToggle = document.getElementById('admin-password-toggle');
     var modal = document.getElementById('admin-modal');
     var managementSidebar = document.querySelector('.admin-management-sidebar');
     var adminPanelToggle = document.getElementById('admin-panel-toggle');
@@ -23,6 +25,14 @@ document.addEventListener('DOMContentLoaded', function () {
     var reportDate = new Date();
     document.getElementById('payment-report-year').value = reportDate.getFullYear();
     document.getElementById('payment-report-month').value = reportDate.getMonth() + 1;
+
+    adminPasswordToggle.addEventListener('click', function () {
+        var showPassword = adminPassword.type === 'password';
+        adminPassword.type = showPassword ? 'text' : 'password';
+        adminPasswordToggle.setAttribute('aria-pressed', String(showPassword));
+        adminPasswordToggle.setAttribute('aria-label', showPassword ? 'Hide password' : 'Show password');
+        adminPasswordToggle.querySelector('i').className = showPassword ? 'bi bi-eye-slash' : 'bi bi-eye';
+    });
 
     if (adminPanelToggle && managementSidebar) {
         adminPanelToggle.addEventListener('click', function (event) {

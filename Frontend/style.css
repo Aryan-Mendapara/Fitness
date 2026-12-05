@@ -584,6 +584,44 @@ color: var(--secondary-color);
     font: inherit;
 }
 
+.admin-password-field {
+    position: relative;
+}
+
+.admin-password-field input {
+    width: 100%;
+    padding-right: 3rem;
+}
+
+.admin-login-card .admin-password-toggle {
+    position: absolute;
+    top: 50%;
+    right: 0.85rem;
+    display: grid;
+    width: 2rem;
+    height: 2rem;
+    margin: 0;
+    padding: 0;
+    place-items: center;
+    transform: translateY(-50%);
+    border: 0;
+    background: transparent;
+    color: var(--text-light);
+    cursor: pointer;
+    font-size: 1.05rem;
+    line-height: 1;
+}
+
+.admin-login-card .admin-password-toggle:hover {
+    background: transparent;
+    color: var(--white);
+}
+
+.admin-login-card .admin-password-toggle:focus-visible {
+    outline: 2px solid var(--secondary-color);
+    outline-offset: 2px;
+}
+
 .admin-login-card button {
     border: 0;
     cursor: pointer;
