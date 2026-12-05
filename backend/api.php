@@ -144,6 +144,22 @@ try {
         jsonResponse(['success' => true, 'message' => 'Membership application submitted successfully.']);
     }
 
+    if ($method === 'POST' && $action === 'submit_feedback') {
+        validateRequired($body, ['name', 'email', 'rating', 'message']);
+        $name = cleanString($body['name'], 120);
+        $email = strtolower(cleanString($body['email'], 190));
+        $phone = cleanString($body['phone'] ?? '', 30);
+        $rating = filter_var($body['rating'], FILTER_VALIDATE_INT);
+        $message = cleanString($body['message'], 2000);
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) jsonResponse(['success' => false, 'message' => 'Enter a valid email address.'], 422);
+        if ($rating === false || $rating < 1 || $rating > 5) jsonResponse(['success' => false, 'message' => 'Choose a rating from 1 to 5.'], 422);
+        if (strlen($message) < 5) jsonResponse(['success' => false, 'message' => 'Feedback must be at least 5 characters.'], 422);
+
+        $statement = $db->prepare('INSERT INTO enquiries (name, email, phone, message, rating) VALUES (?, ?, ?, ?, ?)');
+        $statement->execute([$name, $email, $phone, $message, $rating]);
+        jsonResponse(['success' => true, 'message' => 'Thank you! Your feedback has been sent to the FITNESS team.'], 201);
+    }
+
     requireAdmin();
     if ($method === 'GET' && $action === 'admin_dashboard') {
         $counts = [];
@@ -229,7 +245,7 @@ try {
     $entities = ['members' => 'users', 'plans' => 'plans', 'trainers' => 'trainers', 'services' => 'services', 'facilities' => 'facilities', 'payments' => 'payments'];
     $fields = ['members' => ['name', 'email', 'phone', 'plan', 'status', 'joined'], 'plans' => ['name', 'price', 'duration', 'description'], 'trainers' => ['name', 'photo', 'specialization', 'experience', 'contact'], 'services' => ['name', 'description', 'status'], 'facilities' => ['name', 'image', 'description'], 'payments' => ['member', 'plan', 'amount', 'status', 'date']];
     if ($method === 'GET' && $action === 'enquiries') {
-        $rows = $db->query('SELECT id, name, email, phone, message, read_status AS `read` FROM enquiries ORDER BY created_at DESC')->fetchAll();
+        $rows = $db->query('SELECT id, name, email, phone, message, rating, read_status AS `read`, created_at FROM enquiries ORDER BY created_at DESC')->fetchAll();
         foreach ($rows as &$row) $row['read'] = (bool) $row['read'];
         jsonResponse(['success' => true, 'data' => $rows]);
     }

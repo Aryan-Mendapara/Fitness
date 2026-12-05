@@ -1,57 +1,77 @@
-<!DOCTYPE html> <html lang="en"> <head> <meta charset="UTF-8"> <meta name="viewport" content="width=device-width, initial-scale=1.0"> <title>FITNESS | Community</title> <link rel="stylesheet" href="style.css"> <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"> </head> <body>
-<nav>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FITNESS | Community Feedback</title>
+    <link rel="stylesheet" href="style.css?v=community-feedback">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+</head>
+<body>
+    <nav>
+        <div class="nav__logo">
+            <a href="index.html">
+                <img src="assets/FITNESS LOGO.png" alt="FITNESS Logo">
+            </a>
+        </div>
+        <ul class="nav__links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="program.html">Facilities</a></li>
+            <li><a href="membership.html">Membership</a></li>
+            <li><a href="service.html">Service</a></li>
+            <li><a href="about.html">About</a></li>
+            <li><a href="community.html">Community</a></li>
+        </ul>
+        <div class="nav__actions" id="auth-actions">
+            <a href="login.html" class="btn btn--secondary"><i class="bi bi-box-arrow-in-right auth-icon"></i>Login</a>
+            <a href="login.html" class="btn join-now-link">Join Now</a>
+        </div>
+    </nav>
 
-    <div class="nav__logo">
-        <a href="index.html">
-            <img src="assets/FITNESS LOGO.png" alt="FITNESS Logo">
-        </a>
-    </div>
+    <main class="page community-page">
+        <h1>Our <span>Community</span></h1>
+        <div class="about-content community-content">
+            <p>
+                Train together, share your progress and stay motivated throughout your fitness journey.
+                Tell us how we're doing and help us make FITNESS better for everyone.
+            </p>
+            <section class="community-feedback-card" aria-labelledby="feedback-title">
+                <h2 id="feedback-title">Share Your Feedback</h2>
+                <p>Your feedback goes directly to our team.</p>
+                <form id="community-feedback-form">
+                    <label for="feedback-name">Your name</label>
+                    <input id="feedback-name" name="name" type="text" maxlength="120" autocomplete="name" required>
 
-    <ul class="nav__links">
-        <li><a href="index.html">Home</a></li>
-        <li><a href="program.html">Facilities</a></li>
-        <li><a href="membership.html">Membership</a></li>
-        <li><a href="service.html">Service</a></li>
-        <li><a href="about.html">About</a></li>
-        <li><a href="community.html">Community</a></li>
-    </ul>
+                    <label for="feedback-email">Email</label>
+                    <input id="feedback-email" name="email" type="email" maxlength="190" autocomplete="email" required>
 
-    <div class="nav__actions" id="auth-actions">
-        <a href="login.html" class="btn btn--secondary"><i class="bi bi-box-arrow-in-right auth-icon"></i>Login</a>
-        <a href="login.html" class="btn join-now-link">Join Now</a>
-    </div>
+                    <label for="feedback-phone">Phone <span>(optional)</span></label>
+                    <input id="feedback-phone" name="phone" type="tel" maxlength="30" autocomplete="tel">
 
-</nav>
+                    <label for="feedback-rating">How was your experience?</label>
+                    <select id="feedback-rating" name="rating" required>
+                        <option value="">Select a rating</option>
+                        <option value="5">5 - Excellent</option>
+                        <option value="4">4 - Good</option>
+                        <option value="3">3 - Okay</option>
+                        <option value="2">2 - Could be better</option>
+                        <option value="1">1 - Poor</option>
+                    </select>
 
-<main class="page">
+                    <label for="feedback-message">Your feedback</label>
+                    <textarea id="feedback-message" name="message" rows="5" maxlength="2000" required></textarea>
+                    <p class="feedback-form-status" id="feedback-form-status" role="status" aria-live="polite"></p>
+                    <button class="btn" type="submit" id="feedback-submit-button">Submit Feedback</button>
+                </form>
+            </section>
+        </div>
+    </main>
 
-    <h1>Our <span>Community</span></h1>
+    <footer>
+        <p>&copy; 2026 FITNESS Gym. All rights reserved.</p>
+    </footer>
 
-    <div class="about-content">
-
-        <p>
-            Join a community of motivated people who are working
-            together to become stronger and healthier.
-        </p>
-
-        <p>
-            Train together, share your progress and stay motivated
-            throughout your fitness journey.
-        </p>
-
-        <br>
-
-        <a href="login.html" class="btn">
-            Join Our Community
-        </a>
-
-    </div>
-
-</main>
-
-<footer>
-    <p>&copy; 2026 FITNESS Gym. All rights reserved.</p>
-</footer>
-
-<script src="auth.js"></script>
-</body> </html>
+    <script src="auth.js"></script>
+    <script src="community.js?v=community-feedback"></script>
+</body>
+</html>

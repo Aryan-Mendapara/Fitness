@@ -622,6 +622,92 @@ color: var(--secondary-color);
     outline-offset: 2px;
 }
 
+.community-page h1 {
+    margin-bottom: 1.5rem;
+}
+
+.community-content {
+    width: min(100%, 720px);
+}
+
+.community-feedback-card {
+    margin: 2rem auto 0;
+    padding: 2rem;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    background: var(--primary-color-light);
+    text-align: left;
+}
+
+.community-feedback-card h2 {
+    margin-bottom: 0.35rem;
+    font-size: 1.5rem;
+}
+
+.community-feedback-card > p {
+    color: var(--text-light);
+    font-size: 0.92rem;
+}
+
+.community-feedback-card form {
+    display: grid;
+    gap: 0.55rem;
+    margin-top: 1.5rem;
+}
+
+.community-feedback-card label {
+    margin-top: 0.5rem;
+    color: var(--text-light);
+    font-size: 0.88rem;
+}
+
+.community-feedback-card label span {
+    color: #9ca3af;
+}
+
+.community-feedback-card input,
+.community-feedback-card select,
+.community-feedback-card textarea {
+    width: 100%;
+    padding: 0.8rem 0.9rem;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 7px;
+    background: #111317;
+    color: var(--white);
+    font: inherit;
+}
+
+.community-feedback-card select {
+    cursor: pointer;
+}
+
+.community-feedback-card textarea {
+    resize: vertical;
+}
+
+.community-feedback-card input:focus,
+.community-feedback-card select:focus,
+.community-feedback-card textarea:focus {
+    border-color: var(--secondary-color);
+    outline: 2px solid rgba(249, 172, 84, 0.18);
+}
+
+.community-feedback-card button:disabled {
+    cursor: wait;
+    opacity: 0.7;
+}
+
+.feedback-form-status {
+    min-height: 1.5rem;
+    margin: 0.5rem 0 0;
+    color: #75d69a;
+    font-size: 0.9rem;
+}
+
+.feedback-form-status.is-error {
+    color: #ff8f8f;
+}
+
 .admin-login-card button {
     border: 0;
     cursor: pointer;
@@ -3344,6 +3430,10 @@ border-top: 1px solid var(--page-line);
 }
 
 @media (max-width: 600px) {
+    .community-feedback-card {
+        padding: 1.25rem;
+    }
+
     .checkout-fields {
         grid-template-columns: 1fr;
     }
