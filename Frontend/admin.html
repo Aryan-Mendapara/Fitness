@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FITNESS | Admin Panel</title>
-    <link rel="stylesheet" href="style.css?v=20260921-admin-pin">
+    <link rel="stylesheet" href="style.css?v=demo-checkout">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 </head>
@@ -48,6 +48,7 @@
                 <button class="admin-nav-item" data-section="facilities" title="Facilities" aria-label="Facilities"><i class="bi bi-building"></i><span>Facilities</span></button>
                 <button class="admin-nav-item" data-section="enquiries" title="Enquiries / Contact" aria-label="Enquiries / Contact"><i class="bi bi-chat-left-text"></i><span>Enquiries / Contact</span></button>
                 <button class="admin-nav-item" data-section="payments" title="Payments" aria-label="Payments"><i class="bi bi-wallet2"></i><span>Payments</span></button>
+                <button class="admin-nav-item" data-section="reports" title="Payment Reports" aria-label="Payment Reports"><i class="bi bi-bar-chart-line"></i><span>Payment Reports</span></button>
                 <button class="admin-nav-item" data-section="profile" title="Admin Profile" aria-label="Admin Profile"><i class="bi bi-person-circle"></i><span>Admin Profile</span></button>
             </nav>
         </aside>
@@ -74,7 +75,29 @@
             <section class="admin-view" data-view="services"><div class="admin-section-head"><div><h2>Services</h2><p>Maintain the services offered by your gym.</p></div><button type="button" class="btn admin-add" id="add-service-button" data-entity="services"><i class="bi bi-plus-lg"></i> Add Service</button></div><div class="admin-panel admin-table-wrap" id="services-table"></div></section>
             <section class="admin-view" data-view="facilities"><div class="admin-section-head"><div><h2>Facilities</h2><p>Describe equipment and facilities for members.</p></div><button type="button" class="btn admin-add" id="add-facility-button" data-entity="facilities"><i class="bi bi-plus-lg"></i> Add Facility</button></div><div class="admin-panel admin-table-wrap" id="facilities-table"></div></section>
             <section class="admin-view" data-view="enquiries"><div class="admin-section-head"><div><h2>Enquiries / Contact</h2><p>Review messages received from the website.</p></div></div><div class="admin-panel admin-table-wrap" id="enquiries-table"></div></section>
-            <section class="admin-view" data-view="payments"><div class="admin-section-head"><div><h2>Payments / Membership</h2><p>Track member payments, plans, amounts and dates.</p></div><button class="btn admin-add" data-entity="payments"><i class="bi bi-plus-lg"></i> Add Payment</button></div><div class="admin-panel admin-table-wrap" id="payments-table"></div></section>
+            <section class="admin-view" data-view="payments"><div class="admin-section-head"><div><h2>Payments / Membership</h2><p>Track member details, selected plans and payment verification.</p></div><button class="btn admin-add" data-entity="payments"><i class="bi bi-plus-lg"></i> Add Payment</button></div><div class="admin-panel admin-table-wrap" id="payments-table"></div></section>
+            <section class="admin-view" data-view="reports">
+                <div class="admin-section-head"><div><span class="admin-section-kicker">REVENUE</span><h2>Payment Reports</h2><p>Revenue counts only payments verified as paid.</p></div></div>
+                <div class="admin-panel payment-report-filters">
+                    <label>Year<input type="number" id="payment-report-year" min="2000" max="2100"></label>
+                    <label>Month<select id="payment-report-month">
+                        <option value="1">January</option><option value="2">February</option><option value="3">March</option><option value="4">April</option>
+                        <option value="5">May</option><option value="6">June</option><option value="7">July</option><option value="8">August</option>
+                        <option value="9">September</option><option value="10">October</option><option value="11">November</option><option value="12">December</option>
+                    </select></label>
+                    <button type="button" class="btn" id="refresh-payment-reports">Run report</button>
+                </div>
+                <div class="admin-stats payment-report-stats">
+                    <article class="admin-stat"><span>Monthly verified revenue</span><strong id="monthly-paid-amount">₹0</strong><small><span id="monthly-paid-count">0</span> paid payments</small></article>
+                    <article class="admin-stat"><span>Monthly pending</span><strong id="monthly-pending-count">0</strong><small>Awaiting verification</small></article>
+                    <article class="admin-stat"><span>Yearly verified revenue</span><strong id="yearly-paid-amount">₹0</strong><small><span id="yearly-paid-count">0</span> paid payments</small></article>
+                    <article class="admin-stat"><span>Yearly pending</span><strong id="yearly-pending-count">0</strong><small>Awaiting verification</small></article>
+                </div>
+                <div class="admin-panel admin-table-wrap">
+                    <h2 class="payment-report-table-title" id="year-report-title">Monthly breakdown</h2>
+                    <table class="payment-report-table"><thead><tr><th>Month</th><th>Paid payments</th><th>Verified revenue</th><th>Pending</th></tr></thead><tbody id="year-payment-report"></tbody></table>
+                </div>
+            </section>
             <section class="admin-view" data-view="profile"><div class="admin-section-head"><div><h2>Admin Profile</h2><p>Update your administrator details.</p></div></div><div class="admin-panel admin-profile-panel"><form id="profile-form"><label>Admin Name<input name="name" required></label><label>Email<input type="email" name="email" required></label><label>New Password<input type="password" name="password" placeholder="Leave blank to keep current password"></label><button class="btn" type="submit">Save Profile</button></form><p class="admin-note" id="profile-note"></p></div></section>
         </main>
     </div>
@@ -82,6 +105,6 @@
     <dialog class="admin-modal" id="admin-modal"><form method="dialog" id="entity-form"><div class="admin-modal-head"><h2 id="modal-title">Add item</h2><button type="submit" class="modal-close" value="cancel" aria-label="Close">×</button></div><div id="modal-fields"></div><div class="admin-modal-actions"><button type="submit" class="btn btn--secondary" value="cancel">Cancel</button><button type="submit" class="btn" id="modal-save" value="save">Save</button></div></form></dialog>
     <p class="admin-note admin-toast" id="admin-note" role="status"></p>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="admin.js?v=20260921-admin-pin"></script>
+    <script src="admin.js?v=demo-checkout"></script>
 </body>
 </html>

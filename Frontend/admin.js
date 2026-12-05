@@ -16,10 +16,13 @@ document.addEventListener('DOMContentLoaded', function () {
         trainers: [['name', 'Trainer Name'], ['photo', 'Profile Photo URL'], ['specialization', 'Specialization'], ['experience', 'Experience'], ['contact', 'Contact Details']],
         services: [['name', 'Service Name'], ['description', 'Description', 'textarea'], ['status', 'Status', 'select', ['Active', 'Inactive']]],
         facilities: [['name', 'Facility Name'], ['image', 'Facility Image URL'], ['description', 'Description', 'textarea']],
-        payments: [['member', 'Member Name'], ['plan', 'Plan'], ['amount', 'Amount'], ['status', 'Payment Status', 'select', ['Paid', 'Pending', 'Failed']], ['date', 'Payment Date', 'date']]
+        payments: [['member', 'Member Name'], ['plan', 'Plan'], ['amount', 'Amount'], ['status', 'Payment Status', 'select', ['Pending Verification', 'Paid', 'Rejected']], ['date', 'Payment Date', 'date']]
     };
     var labels = { members: 'Member', plans: 'Plan', trainers: 'Trainer', services: 'Service', facilities: 'Facility', payments: 'Payment' };
     var cache = {};
+    var reportDate = new Date();
+    document.getElementById('payment-report-year').value = reportDate.getFullYear();
+    document.getElementById('payment-report-month').value = reportDate.getMonth() + 1;
 
     if (adminPanelToggle && managementSidebar) {
         adminPanelToggle.addEventListener('click', function (event) {
@@ -38,11 +41,11 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    function request(action, options) {
+    function request(action, options, query) {
         options = options || {};
         options.headers = Object.assign({ 'Content-Type': 'application/json' }, options.headers || {});
         options.credentials = 'include';
-        return fetch(api + '?action=' + encodeURIComponent(action), options).then(function (response) {
+        return fetch(api + '?action=' + encodeURIComponent(action) + (query || ''), options).then(function (response) {
             return response.text().then(function (text) {
                 var data;
                 try { data = JSON.parse(text); } catch (error) { throw new Error('PHP API unavailable. Open the website through http://localhost/Fitness.'); }
@@ -60,7 +63,55 @@ document.addEventListener('DOMContentLoaded', function () {
     }
     function showNotice(message) { var note = document.getElementById('admin-note'); note.textContent = message; window.setTimeout(function () { note.textContent = ''; }, 3000); }
     function loadEntity(entity) { return request(entity).then(function (result) { cache[entity] = result.data; return result.data; }); }
+    function formatCurrency(amount) { return '₹' + Number(amount || 0).toLocaleString('en-IN', { maximumFractionDigits: 0 }); }
+    function renderPaymentTable() {
+        request('payments').then(function (result) {
+            var target = document.getElementById('payments-table');
+            target.innerHTML = result.data.length ? '<table><thead><tr><th>Member</th><th>Age / Gender</th><th>Plan</th><th>Amount</th><th>Payment</th><th>Status</th><th>Date</th><th>Actions</th></tr></thead><tbody>' + result.data.map(function (item) {
+                var member = '<strong>' + escapeHTML(item.member) + '</strong><small>' + escapeHTML(item.email) + '</small><small>' + escapeHTML(item.phone) + '</small>';
+                if (item.address) member += '<small>Address: ' + escapeHTML(item.address) + '</small>';
+                if (item.emergency_name || item.emergency_phone) member += '<small>Emergency: ' + escapeHTML(item.emergency_name) + ' ' + escapeHTML(item.emergency_phone) + '</small>';
+                var payment = '<strong>' + escapeHTML(item.payment_method || 'Manual entry') + '</strong>' + (item.reference ? '<small>Ref: ' + escapeHTML(item.reference) + '</small>' : '');
+                var serviceFee = Number(item.service_fee || 0);
+                var amount = '<strong>' + formatCurrency(item.amount) + '</strong>';
+                if (serviceFee > 0) amount += '<small>Plan: ' + formatCurrency(Number(item.amount) - serviceFee) + '</small><small>Cash handling fee: ' + formatCurrency(serviceFee) + '</small>';
+                var actions = item.status === 'Pending Verification'
+                    ? '<button class="table-action" data-action="payment-status" data-status="Paid" data-id="' + escapeHTML(item.id) + '">Mark paid</button><button class="table-action table-delete" data-action="payment-status" data-status="Rejected" data-id="' + escapeHTML(item.id) + '">Reject</button>'
+                    : '<span class="admin-muted">—</span>';
+                return '<tr><td>' + member + '</td><td>' + escapeHTML(item.age) + ' / ' + escapeHTML(item.gender) + '</td><td>' + escapeHTML(item.plan) + '</td><td>' + amount + '</td><td>' + payment + '</td><td>' + escapeHTML(item.status) + '</td><td>' + escapeHTML(item.date) + '</td><td class="table-actions">' + actions + '</td></tr>';
+            }).join('') + '</tbody></table>' : '<p class="admin-empty">No payment records yet.</p>';
+        }).catch(function (error) { showNotice(error.message); });
+    }
+    function renderPaymentReports() {
+        var yearInput = document.getElementById('payment-report-year');
+        var monthInput = document.getElementById('payment-report-month');
+        var year = Number(yearInput.value) || new Date().getFullYear();
+        var month = Number(monthInput.value) || new Date().getMonth() + 1;
+        request('payment_reports', {}, '&year=' + encodeURIComponent(year) + '&month=' + encodeURIComponent(month)).then(function (report) {
+            var monthly = report.monthly;
+            var yearly = report.yearly;
+            document.getElementById('monthly-paid-amount').textContent = formatCurrency(monthly.paid_amount);
+            document.getElementById('monthly-paid-count').textContent = monthly.paid_count;
+            document.getElementById('monthly-pending-count').textContent = monthly.pending_count;
+            document.getElementById('yearly-paid-amount').textContent = formatCurrency(yearly.paid_amount);
+            document.getElementById('yearly-paid-count').textContent = yearly.paid_count;
+            document.getElementById('yearly-pending-count').textContent = yearly.pending_count;
+            document.getElementById('year-report-title').textContent = 'Monthly breakdown — ' + report.year;
+
+            var monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+            var monthlyData = {};
+            report.months.forEach(function (item) { monthlyData[Number(item.month)] = item; });
+            document.getElementById('year-payment-report').innerHTML = monthNames.map(function (name, index) {
+                var item = monthlyData[index + 1] || {};
+                return '<tr><td>' + name + '</td><td>' + Number(item.paid_count || 0) + '</td><td>' + formatCurrency(item.paid_amount) + '</td><td>' + Number(item.pending_count || 0) + '</td></tr>';
+            }).join('');
+        }).catch(function (error) { showNotice(error.message); });
+    }
     function renderTable(entity) {
+        if (entity === 'payments') {
+            renderPaymentTable();
+            return;
+        }
         loadEntity(entity).then(function (data) {
             var target = document.getElementById(entity + '-table');
             if (entity === 'enquiries') {
@@ -87,7 +138,9 @@ document.addEventListener('DOMContentLoaded', function () {
         document.querySelectorAll('.admin-nav-item').forEach(function (item) { item.classList.toggle('is-active', item.dataset.section === section); });
         document.querySelectorAll('.admin-view').forEach(function (view) { view.classList.toggle('is-visible', view.dataset.view === section); });
         document.getElementById('section-title').textContent = section === 'dashboard' ? 'Dashboard' : document.querySelector('[data-section="' + section + '"]').textContent;
-        if (section === 'dashboard') renderDashboard(); else renderTable(section);
+        if (section === 'dashboard') renderDashboard();
+        else if (section === 'reports') renderPaymentReports();
+        else renderTable(section);
     }
     function openModal(entity, id) {
         currentEntity = entity; editingId = id || null;
@@ -100,8 +153,15 @@ document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('.admin-nav-item').forEach(function (button) { button.addEventListener('click', function () { showSection(button.dataset.section); }); });
     document.querySelectorAll('[data-go]').forEach(function (button) { button.addEventListener('click', function () { showSection(button.dataset.go); if (button.dataset.add) openModal(button.dataset.add); }); });
     document.querySelectorAll('.admin-add').forEach(function (button) { button.addEventListener('click', function () { openModal(button.dataset.entity); }); });
+    document.getElementById('refresh-payment-reports').addEventListener('click', renderPaymentReports);
     document.addEventListener('click', function (event) {
         var action = event.target.closest('[data-action]'); if (!action) return;
+        if (action.dataset.action === 'payment-status') {
+            request('payment_status', { method: 'POST', body: JSON.stringify({ id: action.dataset.id, status: action.dataset.status }) })
+                .then(function () { renderPaymentTable(); renderPaymentReports(); renderDashboard(); showNotice('Payment status updated.'); })
+                .catch(function (error) { showNotice(error.message); });
+            return;
+        }
         if (action.dataset.action === 'edit') openModal(action.dataset.entity, action.dataset.id);
         if (action.dataset.action === 'delete' && window.confirm('Delete this record?')) fetch(api + '?action=delete&entity=' + encodeURIComponent(action.dataset.entity) + '&id=' + encodeURIComponent(action.dataset.id), { method: 'DELETE', credentials: 'include' }).then(function (response) { return response.text().then(function (text) { var data; try { data = JSON.parse(text); } catch (parseError) { throw new Error('PHP API unavailable. Open the website through http://localhost/Fitness.'); } if (!response.ok || !data.success) throw new Error(data.message || 'Delete failed.'); return data; }); }).then(function () { renderTable(action.dataset.entity); renderDashboard(); showNotice('Record deleted.'); }).catch(function (error) { showNotice(error.message); });
         if (action.dataset.action === 'read') request('toggle_enquiry', { method: 'POST', body: JSON.stringify({ id: action.dataset.id }) }).then(function () { renderTable('enquiries'); renderDashboard(); });

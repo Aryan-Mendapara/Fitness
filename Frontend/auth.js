@@ -5,11 +5,6 @@ document.addEventListener('DOMContentLoaded', function () {
     var programModal = document.getElementById('program-modal');
     var addButtons = document.querySelectorAll('#program-add-button, #service-add-button');
 
-    if (!document.querySelector('.site-sidebar')) {
-        document.body.classList.add('has-site-sidebar');
-        document.body.insertAdjacentHTML('afterbegin', '<aside class="site-sidebar"><a class="site-sidebar-brand" href="index.html"><img src="assets/FITNESS LOGO.png" alt="FITNESS Logo"></a><p class="site-sidebar-label">USER WEBSITE</p><nav class="site-sidebar-nav" aria-label="User website navigation"><a href="index.html"><i class="bi bi-house-door"></i><span>Home</span></a><a href="program.html"><i class="bi bi-building"></i><span>Facilities</span></a><a href="membership.html"><i class="bi bi-card-checklist"></i><span>Membership</span></a><a href="service.html"><i class="bi bi-person-workspace"></i><span>Services</span></a><a href="about.html"><i class="bi bi-info-circle"></i><span>About</span></a><a href="community.html"><i class="bi bi-people"></i><span>Community</span></a><a class="site-sidebar-admin" href="admin.html"><i class="bi bi-grid-1x2"></i><span>Admin Panel</span></a></nav></aside>');
-    }
-
     if (addButtons.length && programModal) {
         addButtons.forEach(function (addButton) {
             addButton.addEventListener('click', function () {
@@ -57,9 +52,17 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
+    function renderAdminSidebar(session) {
+        if (!session.adminLoggedIn || document.querySelector('.site-sidebar')) return;
+        document.body.classList.add('has-site-sidebar');
+        document.body.insertAdjacentHTML('afterbegin', '<aside class="site-sidebar"><a class="site-sidebar-brand" href="admin.html"><img src="assets/FITNESS LOGO.png" alt="FITNESS Logo"></a><p class="site-sidebar-label">ADMIN AREA</p><nav class="site-sidebar-nav" aria-label="Admin navigation"><a class="site-sidebar-admin" href="admin.html"><i class="bi bi-grid-1x2"></i><span>Admin Panel</span></a></nav></aside>');
+    }
+
     request('session').then(function (session) {
         applyAuthState(session);
-        if (loginForm && (session.loggedIn || session.adminLoggedIn)) window.location.href = 'service.html';
+        renderAdminSidebar(session);
+        if (loginForm && session.adminLoggedIn) window.location.href = 'admin.html';
+        else if (loginForm && session.loggedIn) window.location.href = 'service.html';
     }).catch(function () { applyAuthState({ loggedIn: false, adminLoggedIn: false }); });
 
     if (loginForm) loginForm.addEventListener('submit', function (event) {
